@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111a3a">
+  <title>Misinformation Game – Das Show-Spiel</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="cards.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main id="app">
+    <section id="startScreen" class="screen start-screen" aria-labelledby="mainTitle">
+      <div class="start-orbit orbit-one" aria-hidden="true"></div>
+      <div class="start-orbit orbit-two" aria-hidden="true"></div>
+      <div class="start-content">
+        <p class="show-kicker"><span class="spark" aria-hidden="true">✦</span> Das Show-Spiel für schlaue Köpfe</p>
+        <h1 id="mainTitle">Misinformation <span>Game</span></h1>
+        <p class="start-intro">
+          Alle Bilder im Spiel sind mit KI gemacht – so wie viele Bilder im Netz.
+          Hier geht es nicht darum, KI-Bilder zu erkennen: Entscheidet, ob die Nachricht stimmen kann.
+          Stellt euch zu 1 = ECHT, 2 = UNSICHER oder 3 = FALSCH.
+          Zweifeln ist erlaubt – und „Unsicher“ kann eine besonders kluge Antwort sein.
+        </p>
+
+        <div class="answer-key" aria-label="Die drei Antwortfelder">
+          <div class="key-chip key-real"><span>1</span> ECHT</div>
+          <div class="key-chip key-unsure"><span>2</span> UNSICHER</div>
+          <div class="key-chip key-fake"><span>3</span> FALSCH</div>
+        </div>
+
+        <div class="settings-card">
+          <h2>Runde vorbereiten</h2>
+          <div class="settings-grid">
+            <label class="setting-control" for="thinkTime">
+              <span>Denkzeit pro Karte</span>
+              <select id="thinkTime">
+                <option value="10">10 Sekunden</option>
+                <option value="15" selected>15 Sekunden</option>
+                <option value="20">20 Sekunden</option>
+                <option value="30">30 Sekunden</option>
+              </select>
+            </label>
+            <label class="toggle-control" for="soundEnabled">
+              <input id="soundEnabled" type="checkbox" checked>
+              <span class="toggle-mark" aria-hidden="true"></span>
+              <span>Show-Töne</span>
+            </label>
+            <label class="toggle-control" for="shuffleCards">
+              <input id="shuffleCards" type="checkbox">
+              <span class="toggle-mark" aria-hidden="true"></span>
+              <span>Karten mischen</span>
+            </label>
+          </div>
+          <p id="storageNotice" class="notice" role="status" hidden></p>
+          <button id="startButton" class="button button-primary start-button" type="button">
+            Spiel starten <span aria-hidden="true">→</span>
+          </button>
+        </div>
+        <p class="start-footnote">Für Beamer und Laptop · kein Internet nötig</p>
+      </div>
+    </section>
+
+    <section id="gameScreen" class="screen game-screen" aria-label="Misinformation Game" hidden>
+      <header class="game-header">
+        <a class="brand-mark" href="#" aria-label="Misinformation Game">
+          <span class="brand-icon" aria-hidden="true">✦</span>
+          <span>MISINFORMATION <span>GAME</span></span>
+        </a>
+        <div class="round-progress" aria-live="polite">
+          <div class="round-label"><span id="cardCounter">KARTE 1 / 10</span><span id="roundPercent">10%</span></div>
+          <div class="progress-track"><span id="roundProgress"></span></div>
+        </div>
+        <button id="fullscreenButton" class="icon-button" type="button" aria-label="Vollbild einschalten" title="Vollbild (F)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
+        </button>
+      </header>
+
+      <div id="truthNote" class="truth-note">
+        <span class="note-icon" aria-hidden="true">✦</span>
+        Alle Bilder hier sind mit KI gemacht – so wie viele Bilder im Netz. Glaubt nicht alles sofort: Kann diese Nachricht stimmen?
+      </div>
+
+      <div id="gameNotice" class="game-notice" role="status" hidden></div>
+
+      <main class="game-main">
+        <div id="gameLayout" class="game-layout">
+          <section class="post-column" aria-label="Social-Media-Beitrag und Antwortfelder">
+            <article id="socialPost" class="social-post">
+              <header class="post-header">
+                <img id="postAvatar" class="post-avatar" src="" alt="">
+                <div class="post-author">
+                  <strong id="postUsername"></strong>
+                  <span id="postTime"></span>
+                </div>
+                <span class="post-menu" aria-hidden="true">•••</span>
+              </header>
+              <div id="postVisual" class="post-visual">
+                <img id="postImage" class="post-image" src="" alt="">
+                <div id="countdownOverlay" class="countdown-overlay" hidden>
+                  <span id="countdownText" aria-live="assertive"></span>
+                </div>
+                <div id="verdictStamp" class="verdict-stamp" hidden></div>
+              </div>
+              <div class="post-engagement" aria-label="Reaktionen">
+                <span class="engagement-icons" aria-hidden="true"><span>♥</span><span>●</span></span>
+                <span><strong id="postLikes"></strong> Likes</span>
+                <span><strong id="postComments"></strong> Kommentare</span>
+              </div>
+              <p id="postCaption" class="post-caption"></p>
+            </article>
+
+            <div id="answerFields" class="answer-fields" aria-label="Antwortfelder im Raum">
+              <div class="answer-field field-real" data-verdict="echt">
+                <span class="field-number">1</span><span>ECHT</span><span class="field-hint">Das klingt plausibel</span>
+              </div>
+              <div class="answer-field field-unsure" data-verdict="unsicher">
+                <span class="field-number">2</span><span>UNSICHER</span><span class="field-hint">Ich möchte erst prüfen</span>
+              </div>
+              <div class="answer-field field-fake" data-verdict="falsch">
+                <span class="field-number">3</span><span>FALSCH</span><span class="field-hint">Das kann kaum stimmen</span>
+              </div>
+            </div>
+          </section>
+
+          <aside id="stagePanel" class="stage-panel" aria-live="polite"></aside>
+        </div>
+
+        <section id="endScreen" class="end-screen" aria-labelledby="endTitle" hidden>
+          <div class="end-glow" aria-hidden="true"></div>
+          <p class="show-kicker"><span class="spark" aria-hidden="true">✦</span> Stark kombiniert!</p>
+          <h1 id="endTitle">Eure Tipps<br>gegen Fake News</h1>
+          <div class="tip-grid">
+            <article><span class="tip-number">01</span><h2>Kann das funktionieren?</h2><p>Prüft Physik und Naturgesetze: Passt das wirklich zusammen?</p></article>
+            <article><span class="tip-number">02</span><h2>Passt das zum Ort?</h2><p>Stimmen Geografie, Klima, Wetter und Umgebung?</p></article>
+            <article><span class="tip-number">03</span><h2>Bild und Text checken</h2><p>Zeigt das Bild wirklich, was im Text behauptet wird?</p></article>
+            <article><span class="tip-number">04</span><h2>Wer postet das – und warum?</h2><p>Sollen Klicks, Angst, Mitleid oder Wut ausgelöst werden?</p></article>
+            <article><span class="tip-number">05</span><h2>Gefühls-Check</h2><p>Starke Gefühle? Dann schaut lieber noch genauer hin.</p></article>
+            <article><span class="tip-number">06</span><h2>Erst prüfen, dann teilen</h2><p>Vergleicht andere Quellen, zum Beispiel Nachrichtenseiten oder Faktenchecker.</p></article>
+          </div>
+          <button id="playAgainButton" class="button button-primary" type="button">Noch eine Runde <span aria-hidden="true">↻</span></button>
+        </section>
+      </main>
+
+      <footer class="game-footer">
+        <button id="backButton" class="button button-secondary" type="button"><span aria-hidden="true">←</span> Zurück <kbd>←</kbd></button>
+        <p class="keyboard-hint"><kbd>Leertaste</kbd> / <kbd>Enter</kbd> / <kbd>→</kbd> nächster Schritt <span>·</span> <kbd>F</kbd> Vollbild</p>
+        <button id="nextButton" class="button button-primary" type="button">Denkzeit starten <kbd>→</kbd></button>
+      </footer>
+    </section>
+  </main>
+</body>
+</html>
